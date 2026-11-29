@@ -1,5 +1,23 @@
 # Módulo para que el administrador desbloquee a los trabajadores y ciudadanos
 # cuya cuenta fue bloqueada por intentos fallidos de ingreso
+from solicitudes.extra import validar_lista_vacia
+
+
+# Función que imprime la tabla de bloqueados con el total encontrado
+# Si no hay ninguno muestra un mensaje informativo y devuelve False
+def mostrar_usuarios_bloqueados(bloqueados):
+    if validar_lista_vacia(bloqueados, "No hay usuarios bloqueados."):
+        return False
+
+    print(f"{'N°':<4} | {'DNI':<9} | {'Nombre':<32} | {'Rol':<11} | {'Área':<40}")
+    print("-" * 106)
+    for posicion, u in enumerate(bloqueados, 1):
+        # Los ciudadanos no tienen área, por eso se muestra un guion
+        area = u["area"] if u["area"] is not None else "-"
+        print(f"{posicion:<4} | {u['dni']:<9} | {u['nombre'][:32]:<32} | {u['rol']:<11} | {area[:40]:<40}")
+    print("-" * 106)
+    print(f"Total de usuarios bloqueados: {len(bloqueados)}")
+    return True
 
 
 # Función que pide el número de la lista, valida que sea numérico y esté en rango
