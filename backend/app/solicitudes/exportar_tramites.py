@@ -2,6 +2,7 @@ import csv
 from pathlib import Path
 from datetime import datetime
 from solicitudes.extra import ROL_ADMIN, ROL_TRABAJADOR
+from solicitudes.exportar_tramites import exportar_tramites
 
 #Se obtiene la ruta del archivo actual y se sube dos niveles (.parent) hasta llegar a app, luego se añade a la ruta la carpeta de documentos
 #Para guardar la ruta en donde se exportaran los tramites (app/documentos)
