@@ -51,21 +51,19 @@ CREATE TABLE IF NOT EXISTS `mesa_de_partes`.`usuario` (
   `contrasena` VARCHAR(255) NOT NULL,
   `id_rol` INT NOT NULL,
   `id_area` INT NULL,
+  `intentos_fallidos` INT NOT NULL DEFAULT 0,
+  `bloqueado` TINYINT(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id_usuario`),
-
-    UNIQUE (`dni`),
-    UNIQUE (`correo`),
-
-    CONSTRAINT `fk_usuario_rol`
-        FOREIGN KEY (`id_rol`)
-        REFERENCES `mesa_de_partes`.`rol` (`id_rol`),
-
-    CONSTRAINT `fk_usuario_area`
-        FOREIGN KEY (`id_area`)
-        REFERENCES `mesa_de_partes`.`area` (`id_area`)
-    )
+  UNIQUE (`dni`),
+  UNIQUE (`correo`),
+  CONSTRAINT `fk_usuario_rol`
+    FOREIGN KEY (`id_rol`)
+    REFERENCES `mesa_de_partes`.`rol` (`id_rol`),
+  CONSTRAINT `fk_usuario_area`
+    FOREIGN KEY (`id_area`)
+    REFERENCES `mesa_de_partes`.`area` (`id_area`)
+) 
 ENGINE = InnoDB;
-
 
 -- -----------------------------------------------------
 -- Table `mesa_de_partes`.`ciudadano`

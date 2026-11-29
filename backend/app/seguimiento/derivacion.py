@@ -52,18 +52,6 @@ def derivar_expediente_area(conexion, id_usuario):
             print("Expediente no encontrado.")
             return
 
-
-        # Validar si el estado actual permite realizar una derivación.
-        estados_permitidos = ("Registrado", "En proceso")
-
-        if expediente["estado"] not in estados_permitidos:
-            conexion.rollback()
-            print(
-                f"No se puede derivar el expediente porque "
-                f"su estado actual es: {expediente['estado']}."
-            )
-            return
-
         #  Comprobar el rol y el área del usuario autenticado
         # Por qué: Seguridad basada en roles . Necesitamos saber 
         # si el usuario logueado realmente trabaja en la municipalidad y qué área tiene asignada.
