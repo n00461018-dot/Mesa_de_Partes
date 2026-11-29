@@ -66,7 +66,11 @@ CREATE TABLE IF NOT EXISTS `mesa_de_partes`.`usuario` (
     )
 ENGINE = InnoDB;
 
+USE mesa_de_partes;
 
+ALTER TABLE `mesa_de_partes`.`usuario`
+  ADD COLUMN `intentos_fallidos` INT NOT NULL DEFAULT 0 AFTER `id_area`,
+  ADD COLUMN `bloqueado` TINYINT(1) NOT NULL DEFAULT 0 AFTER `intentos_fallidos`;
 -- -----------------------------------------------------
 -- Table `mesa_de_partes`.`ciudadano`
 -- -----------------------------------------------------
