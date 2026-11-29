@@ -44,3 +44,46 @@ def exportar_tramites(usuario, tramites):
     if not tramites:
         print("No hay información para exportar.")
         return None
+
+    #Se crea la ruta completa del archivo a exportar
+    #El archivo tendra el prefijo + fecha y hora de la exportacion
+    ruta = carpeta_documentos / f"{prefijo}_{datetime.now():%Y%m%d_%H%M%S}.csv"
+
+    try:
+        #Se crea la carpeta "documentos" en caso sea borrada o no exista
+        carpeta_documentos.mkdir(parents=True, exist_ok=True)
+
+        #Se selecciona el encoding utf8 para que al importar a excel se reconozcan las tildes y ñ
+        #Se evita que aparezcan lineas vacias al guardar el csv usando newline=""
+        with open(ruta, "w", newline="", encoding="utf-8-sig") as archivo:
+            escritor = csv.writer(archivo, delimiter=SEPARADOR_CSV)
+
+            #Se completa la primera fila del archivo con los encabezados (las claves del diccionario inicial)
+            escritor.writerow(columnas.keys())
+
+            #Se recorre la lista de diccionarios "tramites" para poder procesar cada trámite en el CSV
+            for t in tramites:
+                #Se crea la lista que tendra los valores de cada fila
+                fila = []
+                #Se recorren los campos del diccionario de Columnas y se va agregando a la lista "fila"
+                for campo in columnas.values():
+                    #Si el campo es la fecha de registro se ajusta el formato a uno que sea reconocido por excel
+                    if campo == "fecha_registro":
+                        fila.append(t[campo].strftime("%Y-%m-%d %H:%M"))
+                    else:
+                    #Se agregan los demas campos a la lista "fila"
+                        fila.append(t[campo])
+
+                #Luego de recorrer los campos se procede a completar la fila del trámite en el CSV 
+                escritor.writerow(fila)
+
+    #Si se presenta algun error de Sistema Operativo al crear el csv se informa el error
+    except OSError as error:
+        print(f"No se pudo crear el archivo: {error}")
+        return None
+
+    #Confirmación con la ruta completa y la cantidad de registros exportados
+    print(f"\nArchivo exportado en: {ruta}")
+    print(f"Registros exportados: {len(tramites)}")
+    return ruta
+
