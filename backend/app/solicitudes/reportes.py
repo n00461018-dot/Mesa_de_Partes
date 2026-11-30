@@ -1,6 +1,7 @@
 from solicitudes.extra import titulo_menu, ROL_ADMIN
 from database.conexion_bd import conectar_bd
 from database.consultas_bd import consultar_tramites
+from solicitudes.exportar_tramites import exportar_tramites
 
 # Ordenamiento burbuja en base a un campo específico indicado
 def rep_ordenar_burbuja(lista, campo, descendente):
