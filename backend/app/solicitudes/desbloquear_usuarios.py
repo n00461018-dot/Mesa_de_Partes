@@ -1,7 +1,8 @@
 # Módulo para que el administrador desbloquee a los trabajadores y ciudadanos
 # cuya cuenta fue bloqueada por intentos fallidos de ingreso
 from mysql.connector import Error
-from solicitudes.extra import validar_lista_vacia, ROL_TRABAJADOR, ROL_CIUDADANO
+from solicitudes.extra import titulo_menu, validar_lista_vacia, ROL_ADMIN, ROL_TRABAJADOR, ROL_CIUDADANO
+from database.conexion_bd import conectar_bd
 
 
 # Función que consulta en la BD los trabajadores y ciudadanos con la cuenta bloqueada
@@ -102,3 +103,37 @@ def desbloquear_usuario(conexion, id_usuario):
     finally:
         if cursor is not None:
             cursor.close()
+
+
+# Función principal del desbloqueo, solo para el usuario con rol administrador
+def desbloquear_usuarios(usuario):
+    if usuario["id_rol"] != ROL_ADMIN:
+        print("No tiene permiso para desbloquear usuarios.")
+        return
+
+    conexion = conectar_bd()
+    if conexion is None:
+        print("No se pudo conectar a la base de datos.")
+        return
+
+    try:
+        titulo_menu("Desbloquear usuario")
+        bloqueados = listar_usuarios_bloqueados(conexion)
+        if bloqueados is False:
+            return
+
+        # Si no hay cuentas bloqueadas se informa y se vuelve al menú
+        if not mostrar_usuarios_bloqueados(bloqueados):
+            return
+
+        elegido = elegir_usuario_bloqueado(bloqueados)
+        if elegido is None or not confirmar_desbloqueo(elegido):
+            print("\nOperación cancelada. La cuenta sigue bloqueada.")
+            return
+
+        if desbloquear_usuario(conexion, elegido["id_usuario"]):
+            print(f"\n[OK] La cuenta de {elegido['nombre']} fue desbloqueada. Ya puede iniciar sesión.")
+        else:
+            print("\n[!] No se pudo desbloquear la cuenta (es posible que ya estuviera desbloqueada).")
+    finally:
+        conexion.close()
