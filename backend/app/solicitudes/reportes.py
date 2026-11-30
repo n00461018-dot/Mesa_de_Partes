@@ -195,6 +195,9 @@ def menu_reportes(usuario):
             if nuevo_orden is not None:
                 orden = nuevo_orden
         elif opcion == "5":
+            exportar_tramites(usuario, vista)
+            input("\nPresione Enter para continuar.")
+        elif opcion == "6":
             return
         else:
             input("\nOpción no válida. Presione Enter para reintentar.")
