@@ -1,6 +1,33 @@
 # Módulo para que el administrador desbloquee a los trabajadores y ciudadanos
 # cuya cuenta fue bloqueada por intentos fallidos de ingreso
-from solicitudes.extra import validar_lista_vacia
+from mysql.connector import Error
+from solicitudes.extra import validar_lista_vacia, ROL_TRABAJADOR, ROL_CIUDADANO
+
+
+# Función que consulta en la BD los trabajadores y ciudadanos con la cuenta bloqueada
+# Devuelve una lista de diccionarios con id, DNI, nombre, rol y área (o False si hubo error de BD)
+def listar_usuarios_bloqueados(conexion):
+    cursor = None
+    try:
+        cursor = conexion.cursor(dictionary=True)
+        # El área queda vacía para los ciudadanos, por eso se usa LEFT JOIN
+        cursor.execute("""
+            SELECT u.id_usuario, u.dni, CONCAT(u.nombre, ' ', u.apellido) AS nombre,
+                   r.nombre AS rol, a.nombre AS area
+            FROM usuario u
+            INNER JOIN rol r ON u.id_rol = r.id_rol
+            LEFT JOIN area a ON u.id_area = a.id_area
+            WHERE u.bloqueado = 1
+              AND u.id_rol IN (%s, %s)
+            ORDER BY u.apellido, u.nombre
+        """, (ROL_TRABAJADOR, ROL_CIUDADANO))
+        return cursor.fetchall()
+    except Error as e:
+        print(f"\n[!] Error al consultar los usuarios bloqueados: {e}")
+        return False
+    finally:
+        if cursor is not None:
+            cursor.close()
 
 
 # Función que imprime la tabla de bloqueados con el total encontrado
