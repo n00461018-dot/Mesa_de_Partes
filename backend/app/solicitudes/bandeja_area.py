@@ -84,3 +84,25 @@ def bandeja_mostrar_tabla(expedientes):
     #Se guarda el total de expedientes en una variable y se muestra en pantalla
     total_expedientes = len(expedientes)
     print(f"Total de expedientes encontrados: {total_expedientes}")
+
+
+# Submenú para exportar los expedientes del trabajador.
+def bandeja_submenu_exportar(expedientes, usuario):
+
+    while True:
+        titulo_menu("Exportar expedientes")
+        print("1. Exportar lista a CSV")
+        print("2. Volver al menú")
+
+        opcion = input("\nSeleccione una opción: ").strip()
+
+        if opcion == "1":
+            exportar_tramites(usuario, expedientes)
+            input("\nPresione Enter para continuar.")
+            return
+
+        elif opcion == "2":
+            return
+
+        else:
+            print("Opción no válida.")
