@@ -176,7 +176,8 @@ def menu_reportes(usuario):
         print(" 2. Filtrar por área")
         print(" 3. Filtrar por estado")
         print(" 4. Cambiar orden")
-        print(" 5. Volver al menú")
+        print(" 5. Exportar reportes a csv")
+        print(" 6. Volver al menú")
         opcion = input("\nSeleccione una opción: ").strip()
 
         #Se evalúa la opción elegida por el usuario para modificar la vista o salir
