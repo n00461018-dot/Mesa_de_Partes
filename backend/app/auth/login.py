@@ -4,6 +4,7 @@ from mysql.connector import Error
 from solicitudes.extra import titulo_menu
 from database.conexion_bd import conectar_bd
 
+
 # Función para pedir la contraseña sin que se vea en pantalla mientras se escribe
 # Si el programa no se ejecuta en una terminal (por ejemplo, en pruebas automáticas) se usa input normal
 def leer_contrasena(mensaje):
@@ -35,9 +36,9 @@ def validar_formato_entrada(identificador, clave):
     return True
 
 
-# Función para iniciar sesión (Consulta el DNI o correo y la contraseña en la BD)
-def iniciar_sesion(identificador, clave):
-    # Devuelve un diccionario con los datos del usuario, None si no lo encuentra
+# Función para buscar el usuario y su estado de bloqueo en la BD
+def buscar_usuario_login(identificador):
+    # Devuelve un diccionario con los datos del usuario, None si no existe
     # o False si hubo un error con la base de datos
     conexion = conectar_bd()
     if conexion is None:
@@ -46,16 +47,16 @@ def iniciar_sesion(identificador, clave):
     cursor = None
     try:
         cursor = conexion.cursor(dictionary=True)
-        # Agregamos u.dni, u.id_area y c.id_ciudadano para usarlos luego en menu.py
         sql = """
-            SELECT u.id_usuario, u.dni, u.nombre, u.apellido, u.correo, u.id_rol,
-                   u.id_area, a.nombre AS nombre_area, c.id_ciudadano
+            SELECT u.id_usuario, u.dni, u.nombre, u.apellido, u.correo,
+                   u.contrasena, u.id_rol, u.id_area, a.nombre AS nombre_area,
+                   c.id_ciudadano, u.intentos_fallidos, u.bloqueado
             FROM usuario u
             LEFT JOIN area a ON u.id_area = a.id_area
             LEFT JOIN ciudadano c ON u.id_usuario = c.id_usuario
-            WHERE (u.dni = %s OR u.correo = %s) AND BINARY u.contrasena = %s
+            WHERE u.dni = %s OR u.correo = %s
         """
-        cursor.execute(sql, (identificador, identificador, clave))
+        cursor.execute(sql, (identificador, identificador))
         return cursor.fetchone()
 
     except Error as e:
@@ -70,7 +71,7 @@ def iniciar_sesion(identificador, clave):
 
 # Función para mostrar el login con límite de intentos
 # Devuelve el diccionario del usuario si ingresa, None si escribe 'salir'
-# o False si agota los 3 intentos (main.py cierra el sistema en ese caso)
+# o False si la cuenta está bloqueada o agota los 3 intentos
 def pantalla_login():
     # Contador de intentos permitidos
     intentos_restantes = 3
@@ -92,12 +93,25 @@ def pantalla_login():
             continue
 
         # Si el formato es correcto, consultamos en la Base de Datos
-        usuario = iniciar_sesion(identificador, clave)
+        usuario = buscar_usuario_login(identificador)
 
         if usuario is False:
             print("\nNo se pudo consultar la base de datos. Intente de nuevo.")
             input("\nPresione Enter para continuar.")
         elif usuario is None:
+            intentos_restantes -= 1
+            print("\n[X] DNI/correo o contraseña incorrectos.")
+            if intentos_restantes > 0:
+                input(f"\nLe quedan {intentos_restantes} intento(s). Presione Enter para continuar.")
+            else:
+                print("\n[!] Ha superado el límite de 3 intentos fallidos. Acceso bloqueado.")
+                input("\nPresione Enter para salir del sistema.")
+                return False
+        elif int(usuario.get("bloqueado") or 0) == 1:
+            print("\n[!] Esta cuenta se encuentra bloqueada. Contacte al administrador.")
+            input("\nPresione Enter para salir del sistema.")
+            return False
+        elif usuario["contrasena"] != clave:
             intentos_restantes -= 1
             print("\n[X] DNI/correo o contraseña incorrectos.")
             if intentos_restantes > 0:
