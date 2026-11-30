@@ -73,3 +73,32 @@ def confirmar_desbloqueo(usuario):
         if respuesta == "N":
             return False
         print("[!] Respuesta no válida. Ingrese S o N.")
+
+
+# Función que deja la cuenta activa (bloqueado = 0) y reinicia el contador de intentos
+# Devuelve True si se actualizó la cuenta y False si no se pudo
+def desbloquear_usuario(conexion, id_usuario):
+    cursor = None
+    try:
+        cursor = conexion.cursor()
+        cursor.execute("""
+            UPDATE usuario
+            SET bloqueado = 0, intentos_fallidos = 0
+            WHERE id_usuario = %s
+              AND bloqueado = 1
+        """, (id_usuario,))
+
+        # Si ninguna fila cambió, la cuenta ya no estaba bloqueada
+        if cursor.rowcount == 0:
+            conexion.rollback()
+            return False
+
+        conexion.commit()
+        return True
+    except Error as e:
+        conexion.rollback()
+        print(f"\n[!] Error al desbloquear la cuenta: {e}")
+        return False
+    finally:
+        if cursor is not None:
+            cursor.close()
