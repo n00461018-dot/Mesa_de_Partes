@@ -10,6 +10,7 @@ from database.conexion_bd import conectar_bd
 
 # Importa la consulta SQL que obtiene los expedientes del área del trabajador autenticado.
 from database.consultas_bd import consultar_expedientes_mi_area
+from solicitudes.exportar_tramites import exportar_tramites
 
 
 
