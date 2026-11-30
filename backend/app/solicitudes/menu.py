@@ -14,6 +14,7 @@ from notificaciones.notificador_correo import menu_respuesta_correo, bandeja_cor
 from solicitudes.tramites import registrar_tramite, consultar_mis_tramites
 from solicitudes.buscar_tramites import buscar_tramites_area
 from seguimiento.incidencias import registrar_incidencia
+from solicitudes.exportar_tramites import exportar_tramites
 
 
 # FUNCIÓN PARA CONSULTAR SEGUIMIENTO DE EXPEDIENTES
