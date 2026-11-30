@@ -1,6 +1,7 @@
 from solicitudes.extra import titulo_menu, ROL_ADMIN
 from database.conexion_bd import conectar_bd
 from database.consultas_bd import consultar_tramites
+from solicitudes.exportar_tramites import exportar_tramites
 
 # Ordenamiento burbuja en base a un campo específico indicado
 def rep_ordenar_burbuja(lista, campo, descendente):
@@ -175,7 +176,8 @@ def menu_reportes(usuario):
         print(" 2. Filtrar por área")
         print(" 3. Filtrar por estado")
         print(" 4. Cambiar orden")
-        print(" 5. Volver al menú")
+        print(" 5. Exportar reportes a csv")
+        print(" 6. Volver al menú")
         opcion = input("\nSeleccione una opción: ").strip()
 
         #Se evalúa la opción elegida por el usuario para modificar la vista o salir
@@ -193,6 +195,9 @@ def menu_reportes(usuario):
             if nuevo_orden is not None:
                 orden = nuevo_orden
         elif opcion == "5":
+            exportar_tramites(usuario, vista)
+            input("\nPresione Enter para continuar.")
+        elif opcion == "6":
             return
         else:
             input("\nOpción no válida. Presione Enter para reintentar.")

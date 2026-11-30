@@ -14,6 +14,8 @@ from notificaciones.notificador_correo import menu_respuesta_correo, bandeja_cor
 from solicitudes.tramites import registrar_tramite, consultar_mis_tramites
 from solicitudes.buscar_tramites import buscar_tramites_area
 from seguimiento.incidencias import registrar_incidencia
+from solicitudes.exportar_tramites import exportar_tramites
+from solicitudes.desbloquear_usuarios import desbloquear_usuarios
 
 
 # FUNCIÓN PARA CONSULTAR SEGUIMIENTO DE EXPEDIENTES
@@ -109,6 +111,7 @@ def opciones_rol(id_rol):
             "Gestionar personal y áreas",
             "Reportes (trámites por área y estado)",
             "Buscar trámites de todas las áreas",
+            "Desbloquear usuario",
             "Cerrar sesión",
         ]
     elif id_rol == 2:  # Trabajador
@@ -152,6 +155,7 @@ funciones_menu = {
         "Registrar respuesta por correo": menu_respuesta_correo,
         "Bandeja de correos": bandeja_correos_ciudadano,
         "Registrar incidencia": ejecutar_registrar_incidencia,
+        "Desbloquear usuario": desbloquear_usuarios,
 
     }
 
@@ -222,7 +226,8 @@ def ejecutar_menu(usuario):
                 "Mis trámites",
                 "Bandeja de correos",
                 "Registrar incidencia",
-                "Registrar personal"
+                "Registrar personal",
+                "Desbloquear usuario"
             ):
                 funcion_menu(usuario)
                 input("\nPresione Enter para regresar al menú.")
