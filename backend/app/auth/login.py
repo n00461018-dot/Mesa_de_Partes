@@ -4,6 +4,8 @@ from mysql.connector import Error
 from solicitudes.extra import titulo_menu
 from database.conexion_bd import conectar_bd
 
+LIMITE_INTENTOS = 3
+
 
 # Función para pedir la contraseña sin que se vea en pantalla mientras se escribe
 # Si el programa no se ejecuta en una terminal (por ejemplo, en pruebas automáticas) se usa input normal
@@ -69,16 +71,76 @@ def buscar_usuario_login(identificador):
         conexion.close()
 
 
-# Función para mostrar el login con límite de intentos
-# Devuelve el diccionario del usuario si ingresa, None si escribe 'salir'
-# o False si la cuenta está bloqueada o agota los 3 intentos
-def pantalla_login():
-    # Contador de intentos permitidos
-    intentos_restantes = 3
+# Función para registrar un intento fallido y bloquear la cuenta al llegar a 3
+# Devuelve un dict con {'intentos_fallidos': ..., 'bloqueado': ...} o None si hubo error
+def registrar_intento_fallido(id_usuario, intentos_actuales):
+    conexion = conectar_bd()
+    if conexion is None:
+        return None
 
-    while intentos_restantes > 0:
+    nuevos_intentos = int(intentos_actuales or 0) + 1
+    bloqueado = 1 if nuevos_intentos >= LIMITE_INTENTOS else 0
+
+    cursor = None
+    try:
+        cursor = conexion.cursor()
+        sql = """
+            UPDATE usuario
+            SET intentos_fallidos = %s, bloqueado = %s
+            WHERE id_usuario = %s
+        """
+        cursor.execute(sql, (nuevos_intentos, bloqueado, id_usuario))
+        conexion.commit()
+        return {
+            "intentos_fallidos": nuevos_intentos,
+            "bloqueado": bloqueado,
+        }
+
+    except Error as e:
+        conexion.rollback()
+        print(f"Error al registrar intento fallido: {e}")
+        return None
+    finally:
+        if cursor is not None:
+            cursor.close()
+        conexion.close()
+
+
+# Función auxiliar para reiniciar intentos y desbloqueo al iniciar sesión correctamente
+def reiniciar_intentos_login(id_usuario):
+    conexion = conectar_bd()
+    if conexion is None:
+        return False
+
+    cursor = None
+    try:
+        cursor = conexion.cursor()
+        sql = """
+            UPDATE usuario
+            SET intentos_fallidos = 0, bloqueado = 0
+            WHERE id_usuario = %s
+        """
+        cursor.execute(sql, (id_usuario,))
+        conexion.commit()
+        return True
+
+    except Error as e:
+        conexion.rollback()
+        print(f"Error al reiniciar intentos de inicio de sesión: {e}")
+        return False
+    finally:
+        if cursor is not None:
+            cursor.close()
+        conexion.close()
+
+
+# Función para mostrar el login con bloqueo persistido en BD
+# Devuelve el diccionario del usuario si ingresa, None si escribe 'salir'
+# o False si la cuenta está bloqueada o alcanza el límite de intentos
+def pantalla_login():
+    while True:
         titulo_menu("Acceso al Sistema")
-        print(f"Intentos disponibles: {intentos_restantes}")
+        print(f"Máximo de intentos fallidos permitidos: {LIMITE_INTENTOS}")
         print("-" * 54)
 
         identificador = input("Ingrese DNI o correo (o 'salir'): ").strip()
@@ -99,29 +161,41 @@ def pantalla_login():
             print("\nNo se pudo consultar la base de datos. Intente de nuevo.")
             input("\nPresione Enter para continuar.")
         elif usuario is None:
-            intentos_restantes -= 1
             print("\n[X] DNI/correo o contraseña incorrectos.")
-            if intentos_restantes > 0:
-                input(f"\nLe quedan {intentos_restantes} intento(s). Presione Enter para continuar.")
-            else:
-                print("\n[!] Ha superado el límite de 3 intentos fallidos. Acceso bloqueado.")
-                input("\nPresione Enter para salir del sistema.")
-                return False
+            input("\nPresione Enter para continuar.")
         elif int(usuario.get("bloqueado") or 0) == 1:
             print("\n[!] Esta cuenta se encuentra bloqueada. Contacte al administrador.")
             input("\nPresione Enter para salir del sistema.")
             return False
         elif usuario["contrasena"] != clave:
-            intentos_restantes -= 1
+            resultado = registrar_intento_fallido(
+                usuario["id_usuario"],
+                usuario.get("intentos_fallidos"),
+            )
             print("\n[X] DNI/correo o contraseña incorrectos.")
-            if intentos_restantes > 0:
-                input(f"\nLe quedan {intentos_restantes} intento(s). Presione Enter para continuar.")
-            else:
-                print("\n[!] Ha superado el límite de 3 intentos fallidos. Acceso bloqueado.")
+
+            if resultado is None:
+                input("\nNo se pudo actualizar el estado de la cuenta. Presione Enter para continuar.")
+            elif resultado["bloqueado"] == 1:
+                print(
+                    f"\n[!] Ha alcanzado el límite de {LIMITE_INTENTOS} intentos fallidos. "
+                    "Su cuenta ha sido bloqueada."
+                )
                 input("\nPresione Enter para salir del sistema.")
                 return False
+            else:
+                restantes = LIMITE_INTENTOS - resultado["intentos_fallidos"]
+                input(
+                    f"\nIntento {resultado['intentos_fallidos']} de {LIMITE_INTENTOS}. "
+                    f"Le quedan {restantes} intento(s). Presione Enter para continuar."
+                )
         else:
-            # Si las credenciales son correctas, damos bienvenida y retornamos el diccionario
+            # Si las credenciales son correctas, reiniciamos contadores si tenían algún valor previo
+            if int(usuario.get("intentos_fallidos") or 0) != 0 or int(usuario.get("bloqueado") or 0) != 0:
+                reiniciar_intentos_login(usuario["id_usuario"])
+                usuario["intentos_fallidos"] = 0
+                usuario["bloqueado"] = 0
+
             print(f"\n[OK] ¡Bienvenido(a), {usuario['nombre']} {usuario['apellido']}!")
             input("Presione Enter para ingresar a su menú...")
             return usuario
