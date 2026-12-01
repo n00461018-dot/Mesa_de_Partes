@@ -26,8 +26,6 @@ def main():
             # Si no hay usuario (salir o cuenta bloqueada) se vuelve al menú de inicio sin cerrar el sistema
             if usuario is not None:
                 ejecutar_menu(usuario)
-            if usuario is not None:
-                ejecutar_menu(usuario)
         elif opcion == "2":
             pantalla_registrar_ciudadano()
         elif opcion == "3": 
