@@ -165,8 +165,8 @@ def pantalla_login():
             input("\nPresione Enter para continuar.")
         elif int(usuario.get("bloqueado") or 0) == 1:
             print("\n[!] Esta cuenta se encuentra bloqueada. Contacte al administrador.")
-            input("\nPresione Enter para salir del sistema.")
-            return False
+            input("\nPresione Enter para volver al menú principal.")
+            return None
         elif usuario["contrasena"] != clave:
             resultado = registrar_intento_fallido(
                 usuario["id_usuario"],
@@ -181,8 +181,8 @@ def pantalla_login():
                     f"\n[!] Ha alcanzado el límite de {LIMITE_INTENTOS} intentos fallidos. "
                     "Su cuenta ha sido bloqueada."
                 )
-                input("\nPresione Enter para salir del sistema.")
-                return False
+                input("\nPresione Enter para volver al menú principal.")
+                return None
             else:
                 restantes = LIMITE_INTENTOS - resultado["intentos_fallidos"]
                 input(
@@ -190,9 +190,9 @@ def pantalla_login():
                     f"Le quedan {restantes} intento(s). Presione Enter para continuar."
                 )
         else:
-            # Si las credenciales son correctas, reiniciamos contadores si tenían algún valor previo
+            # Si las credenciales son correctas, reiniciamos los contadores si tenían algún valor previo
             if int(usuario.get("intentos_fallidos") or 0) != 0 or int(usuario.get("bloqueado") or 0) != 0:
-                reiniciar_intentos_login(usuario["id_usuario"])
+                reiniciar_intentos(usuario["id_usuario"])
                 usuario["intentos_fallidos"] = 0
                 usuario["bloqueado"] = 0
 
