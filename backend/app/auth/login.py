@@ -106,8 +106,8 @@ def registrar_intento_fallido(id_usuario, intentos_actuales):
         conexion.close()
 
 
-# Función auxiliar para reiniciar intentos y desbloqueo al iniciar sesión correctamente
-def reiniciar_intentos_login(id_usuario):
+# Función para dejar el contador de intentos en cero al iniciar sesión correctamente
+def reiniciar_intentos(id_usuario):
     conexion = conectar_bd()
     if conexion is None:
         return False
@@ -126,7 +126,7 @@ def reiniciar_intentos_login(id_usuario):
 
     except Error as e:
         conexion.rollback()
-        print(f"Error al reiniciar intentos de inicio de sesión: {e}")
+        print(f"Error al reiniciar los intentos: {e}")
         return False
     finally:
         if cursor is not None:
