@@ -8,7 +8,7 @@ from solicitudes.extra import ROL_ADMIN, ROL_TRABAJADOR
 carpeta_documentos = Path(__file__).resolve().parent.parent / "documentos"
 
 #Definimos el separador para el csv
-SEPARADOR_CSV = ","
+SEPARADOR_CSV = ";"
 
 #Se crean diccionarios para mantener el encabezado y el campo ordenado en una estructura
 COLUMNAS_REPORTE = {
