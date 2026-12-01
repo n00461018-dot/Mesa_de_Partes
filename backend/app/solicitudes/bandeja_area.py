@@ -49,6 +49,8 @@ def bandeja_mi_area(usuario):
 
         # Muestra los expedientes utilizando la tabla existente.
         bandeja_mostrar_tabla(expedientes)
+        #Agregar el submenu para exportar la bandeja de área
+        bandeja_submenu_exportar(expedientes, usuario)
 
     # Captura los errores que puedan ocurrir en MySQL.
     except Error as error:
@@ -90,7 +92,7 @@ def bandeja_mostrar_tabla(expedientes):
 def bandeja_submenu_exportar(expedientes, usuario):
 
     while True:
-        titulo_menu("Exportar expedientes")
+        #Mostrar las opciones para exportar y volver al menú despues de la tabla de terminal (sin limpiar la terminal)
         print("1. Exportar lista a CSV")
         print("2. Volver al menú")
 
