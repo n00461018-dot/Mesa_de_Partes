@@ -106,8 +106,8 @@ def registrar_intento_fallido(id_usuario, intentos_actuales):
         conexion.close()
 
 
-# Función para dejar el contador de intentos en cero al iniciar sesión correctamente
-def reiniciar_intentos(id_usuario):
+# Función auxiliar para reiniciar intentos y desbloqueo al iniciar sesión correctamente
+def reiniciar_intentos_login(id_usuario):
     conexion = conectar_bd()
     if conexion is None:
         return False
@@ -126,7 +126,7 @@ def reiniciar_intentos(id_usuario):
 
     except Error as e:
         conexion.rollback()
-        print(f"Error al reiniciar los intentos: {e}")
+        print(f"Error al reiniciar intentos de inicio de sesión: {e}")
         return False
     finally:
         if cursor is not None:
@@ -135,8 +135,8 @@ def reiniciar_intentos(id_usuario):
 
 
 # Función para mostrar el login con bloqueo persistido en BD
-# Devuelve el diccionario del usuario si ingresa, o None si escribe 'salir',
-# si la cuenta está bloqueada o si alcanza el límite de intentos (así se vuelve al menú principal)
+# Devuelve el diccionario del usuario si ingresa, None si escribe 'salir'
+# o False si la cuenta está bloqueada o alcanza el límite de intentos
 def pantalla_login():
     while True:
         titulo_menu("Acceso al Sistema")
@@ -181,8 +181,8 @@ def pantalla_login():
                     f"\n[!] Ha alcanzado el límite de {LIMITE_INTENTOS} intentos fallidos. "
                     "Su cuenta ha sido bloqueada."
                 )
-                input("\nPresione Enter para volver al menú principal.")
-                return None
+                input("\nPresione Enter para salir del sistema.")
+                return False
             else:
                 restantes = LIMITE_INTENTOS - resultado["intentos_fallidos"]
                 input(
@@ -190,9 +190,9 @@ def pantalla_login():
                     f"Le quedan {restantes} intento(s). Presione Enter para continuar."
                 )
         else:
-            # Si las credenciales son correctas, reiniciamos los contadores si tenían algún valor previo
+            # Si las credenciales son correctas, reiniciamos contadores si tenían algún valor previo
             if int(usuario.get("intentos_fallidos") or 0) != 0 or int(usuario.get("bloqueado") or 0) != 0:
-                reiniciar_intentos(usuario["id_usuario"])
+                reiniciar_intentos_login(usuario["id_usuario"])
                 usuario["intentos_fallidos"] = 0
                 usuario["bloqueado"] = 0
 
