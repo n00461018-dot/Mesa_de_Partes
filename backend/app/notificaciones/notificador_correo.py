@@ -110,6 +110,10 @@ def menu_respuesta_correo(usuario):
 
     notificador = NotificadorCorreo(conexion)
     id_usuario = usuario["id_usuario"]
+    # El administrador puede responder cualquier expediente; el trabajador solo los de su área
+    es_admin = usuario["id_rol"] == 1
+    # Texto que se agrega a los avisos de "no encontrado" solo para el trabajador
+    en_su_area = "" if es_admin else " en su área"
 
     try:
         while True:
@@ -139,23 +143,26 @@ def menu_respuesta_correo(usuario):
                         FROM expediente e
                         INNER JOIN ciudadano c ON e.id_ciudadano = c.id_ciudadano
                         INNER JOIN usuario u ON c.id_usuario = u.id_usuario
-                        WHERE e.id_expediente = %s OR e.numero_expediente = %s
-                    """, (id_busqueda, expediente_str))
+                        WHERE (e.id_expediente = %s OR e.numero_expediente = %s)
+                          AND (%s OR e.id_area = %s)
+                    """, (id_busqueda, expediente_str, es_admin, usuario["id_area"]))
                     exp_info = cursor.fetchone()
                     cursor.close()
 
                     if not exp_info:
-                        print(f"[!] No existe ningun expediente con el identificador '{expediente_str}'.")
+                        print(f"[!] No existe ningun expediente con el identificador '{expediente_str}'{en_su_area}.")
                         continue
-                    print(f"[Info] Expediente {exp_info['numero_expediente']} - Correo registrado del ciudadano: {exp_info['correo']}")
                     id_exp = exp_info["id_expediente"]
                     break
 
                 if id_exp is None:
                     continue
 
+                # El correo de destino es el del ciudadano dueño del expediente, así le llega a su bandeja
+                correo = exp_info["correo"]
+                print(f"[Info] Expediente {exp_info['numero_expediente']} - Se enviará al correo del ciudadano: {correo}")
+
                 # Solicitar cada campo obligando a llenarlo sin borrar los anteriores
-                correo = _pedir_dato_obligatorio("Correo de destino: ", validar_email=True)
                 asunto = _pedir_dato_obligatorio("Asunto: ")
                 contenido = _pedir_dato_obligatorio("Contenido del mensaje: ")
                 
@@ -184,12 +191,18 @@ def menu_respuesta_correo(usuario):
                     continue
 
                 cursor = conexion.cursor(dictionary=True)
-                cursor.execute("SELECT * FROM respuesta_correo WHERE id_respuesta = %s", (id_resp,))
+                cursor.execute("""
+                    SELECT rc.*
+                    FROM respuesta_correo rc
+                    INNER JOIN expediente e ON rc.id_expediente = e.id_expediente
+                    WHERE rc.id_respuesta = %s
+                      AND (%s OR e.id_area = %s)
+                """, (id_resp, es_admin, usuario["id_area"]))
                 registro = cursor.fetchone()
                 cursor.close()
 
                 if not registro:
-                    print("\nNo se encontró ninguna respuesta con ese ID.")
+                    print(f"\nNo se encontró ninguna respuesta con ese ID{en_su_area}.")
                 elif registro["estado_envio"] == "Enviado":
                     print("\nEse correo ya figura como 'Enviado'.")
                 else:

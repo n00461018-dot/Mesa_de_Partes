@@ -165,8 +165,8 @@ def pantalla_login():
             input("\nPresione Enter para continuar.")
         elif int(usuario.get("bloqueado") or 0) == 1:
             print("\n[!] Esta cuenta se encuentra bloqueada. Contacte al administrador.")
-            input("\nPresione Enter para salir del sistema.")
-            return False
+            input("\nPresione Enter para volver al menú principal.")
+            return None
         elif usuario["contrasena"] != clave:
             resultado = registrar_intento_fallido(
                 usuario["id_usuario"],

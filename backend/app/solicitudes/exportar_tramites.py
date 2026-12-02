@@ -8,7 +8,7 @@ from solicitudes.extra import ROL_ADMIN, ROL_TRABAJADOR
 carpeta_documentos = Path(__file__).resolve().parent.parent / "documentos"
 
 #Definimos el separador para el csv
-SEPARADOR_CSV = ","
+SEPARADOR_CSV = ";"
 
 #Se crean diccionarios para mantener el encabezado y el campo ordenado en una estructura
 COLUMNAS_REPORTE = {
@@ -47,7 +47,10 @@ def exportar_tramites(usuario, tramites):
 
     #Se crea la ruta completa del archivo a exportar
     #El archivo tendra el prefijo + fecha y hora de la exportacion
-    ruta = carpeta_documentos / f"{prefijo}_{datetime.now():%Y%m%d_%H%M%S}.csv"
+    #Se incluyen los milisegundos para que dos exportaciones en el mismo segundo no se sobrescriban
+    #(%f da microsegundos con 6 dígitos y [:-3] los recorta a milisegundos)
+    fecha_hora = datetime.now().strftime("%Y%m%d_%H%M%S_%f")[:-3]
+    ruta = carpeta_documentos / f"{prefijo}_{fecha_hora}.csv"
 
     try:
         #Se crea la carpeta "documentos" en caso sea borrada o no exista

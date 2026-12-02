@@ -83,6 +83,12 @@ def derivar_expediente_area(conexion, id_usuario):
             print("No pertenece al área responsable actual de este expediente.")
             return
 
+        # Un trámite atendido o rechazado ya terminó, por eso no se puede derivar
+        if expediente["estado"] in ("Atendido", "Rechazado"):
+            conexion.rollback()
+            print(f"El expediente está {expediente['estado']} y ya no se puede derivar.")
+            return
+
         id_area_origen = expediente["id_area"]
 
         # Consultar el nombre del área de origen para mostrarlo en pantalla de forma amigable
