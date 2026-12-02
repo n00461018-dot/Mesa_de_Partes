@@ -3,8 +3,6 @@ from solicitudes.ciudadanos import menu_ciudadanos
 from database.conexion_bd import conectar_bd
 from seguimiento.routes import menu_seguimiento, menu_cambio_estado
 from seguimiento.derivacion import menu_derivar
-from solicitudes.registrardocumento import registrar_documento
-from solicitudes.tramites import registrar_tramite
 from solicitudes.registrar_personal import registrar_personal
 from solicitudes.gestionar_personal import gestionar_personal_areas
 from solicitudes.reportes import menu_reportes
@@ -14,7 +12,6 @@ from notificaciones.notificador_correo import menu_respuesta_correo, bandeja_cor
 from solicitudes.tramites import registrar_tramite, consultar_mis_tramites
 from solicitudes.buscar_tramites import buscar_tramites_area
 from seguimiento.incidencias import registrar_incidencia
-from solicitudes.exportar_tramites import exportar_tramites
 from solicitudes.desbloquear_usuarios import desbloquear_usuarios
 
 
@@ -139,7 +136,6 @@ def opciones_rol(id_rol):
 # Diccionario con funciones de prueba para cada opción
 funciones_menu = {
 
-        #"Registrar trámite": registrar_documento,
         "Registrar trámite": registrar_tramite,
         "Derivar trámites": menu_derivar,
         "Registrar personal": registrar_personal,
