@@ -135,8 +135,8 @@ def reiniciar_intentos(id_usuario):
 
 
 # Función para mostrar el login con bloqueo persistido en BD
-# Devuelve el diccionario del usuario si ingresa, None si escribe 'salir'
-# o False si la cuenta está bloqueada o alcanza el límite de intentos
+# Devuelve el diccionario del usuario si ingresa, o None si escribe 'salir',
+# si la cuenta está bloqueada o si alcanza el límite de intentos (así se vuelve al menú principal)
 def pantalla_login():
     while True:
         titulo_menu("Acceso al Sistema")
